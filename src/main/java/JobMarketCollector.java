@@ -423,7 +423,6 @@ private static void checkCredentials() {
                 }
             }
         }
-            }
     private static void ensureActiveColumn(Connection connection)
         throws SQLException {
 
