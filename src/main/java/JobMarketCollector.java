@@ -423,7 +423,10 @@ private static void checkCredentials() {
                 }
             }
         }
-    private static void ensureActiveColumn(Connection connection)
+    }
+    
+                private static void ensureActiveColumn(Connection connection)
+                    
         throws SQLException {
 
     String checkSql = """
