@@ -267,6 +267,7 @@ private static void checkCredentials() {
         String jobsTable = """
                 CREATE TABLE IF NOT EXISTS jobs (
                     job_id VARCHAR(100) PRIMARY KEY,
+                    active BOOLEAN NOT NULL DEFAULT TRUE,
                     title VARCHAR(255),
                     company VARCHAR(255),
                     location VARCHAR(255),
@@ -318,6 +319,7 @@ private static void checkCredentials() {
             // Make sure education columns exist
             // This also works if the jobs table already existed.
             ensureEducationColumns(connection);
+            ensureActiveColumn(connection);
 
             try (PreparedStatement descriptionColumn = connection.prepareStatement("ALTER TABLE jobs MODIFY COLUMN description TEXT")) {
                 descriptionColumn.executeUpdate();
@@ -421,7 +423,36 @@ private static void checkCredentials() {
                 }
             }
         }
+            }
+    private static void ensureActiveColumn(Connection connection)
+        throws SQLException {
+
+    String checkSql = """
+            SELECT COUNT(*)
+            FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE()
+              AND TABLE_NAME = 'jobs'
+              AND COLUMN_NAME = 'active'
+            """;
+
+    try (
+            PreparedStatement checkStatement =
+                    connection.prepareStatement(checkSql);
+            var resultSet = checkStatement.executeQuery()
+    ) {
+        resultSet.next();
+
+        if (resultSet.getInt(1) == 0) {
+            try (PreparedStatement addColumn =
+                         connection.prepareStatement("""
+                                 ALTER TABLE jobs
+                                 ADD COLUMN active BOOLEAN NOT NULL DEFAULT TRUE
+                                 """)) {
+                addColumn.executeUpdate();
+            }
+        }
     }
+}
 
 
     // ==========================================
